@@ -1,0 +1,7 @@
+config.json
+config_wx.json
+venv/
+__pycache__/
+*.pyc
+index.html
+test_html.py

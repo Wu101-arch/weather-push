@@ -1,0 +1,60 @@
+name: 每日天气推送
+
+on:
+  schedule:
+    # 每天北京时间 9:30 执行 (UTC 1:30)
+    # GitHub Actions cron 使用 UTC 时间，北京时间 = UTC+8
+    - cron: '30 1 * * *'
+  workflow_dispatch: # 支持手动触发，方便测试
+
+# GitHub Pages 所需权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只允许一个部署
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  weather-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: pip install lunardate
+
+      - name: 执行天气推送（生成HTML + 发送模板消息）
+        env:
+          WX_APPID: ${{ secrets.WX_APPID }}
+          WX_APPSECRET: ${{ secrets.WX_APPSECRET }}
+          WX_OPENID: ${{ secrets.WX_OPENID }}
+          WX_TEMPLATE_ID: ${{ secrets.WX_TEMPLATE_ID }}
+          # GitHub Pages URL，用于模板消息"详情"跳转
+          GITHUB_PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python weather_push_wx.py
+
+      - name: 上传 HTML 到 GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: index.html
+
+  deploy-pages:
+    needs: weather-push
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

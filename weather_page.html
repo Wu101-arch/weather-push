@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每日天气推送</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(160deg, #667eea 0%, #764ba2 40%, #f093fb 100%);
+  min-height: 100vh;
+  padding: 16px 12px 32px;
+  color: #333;
+}
+.card {
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 20px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  backdrop-filter: blur(10px);
+}
+
+/* 顶部问候 */
+.greeting-card {
+  text-align: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  padding: 28px 18px 24px;
+}
+.greeting-card .greeting {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.greeting-card .date {
+  font-size: 15px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+.greeting-card .mood {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+/* 天气主体 */
+.weather-main {
+  text-align: center;
+  padding: 24px 18px;
+}
+.weather-main .city {
+  font-size: 16px;
+  color: #888;
+  margin-bottom: 4px;
+}
+.weather-main .weather-icon {
+  font-size: 52px;
+  margin: 8px 0;
+}
+.weather-main .temp {
+  font-size: 56px;
+  font-weight: 800;
+  color: #FF6B35;
+  line-height: 1.1;
+  text-shadow: 0 2px 8px rgba(255,107,53,0.2);
+}
+.weather-main .temp .unit {
+  font-size: 24px;
+  color: #FF9558;
+}
+.weather-main .weather-desc {
+  font-size: 18px;
+  color: #555;
+  margin-top: 6px;
+  font-weight: 500;
+}
+.weather-main .feels {
+  font-size: 13px;
+  color: #999;
+  margin-top: 8px;
+  background: #FFF3E0;
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 12px;
+  color: #FF6B35;
+}
+
+/* 温度范围条 */
+.temp-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-radius: 14px;
+}
+.temp-range .low { color: #4A90D9; font-weight: 600; }
+.temp-range .high { color: #FF6B35; font-weight: 600; }
+.temp-range .bar {
+  flex: 1;
+  height: 8px;
+  margin: 0 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #4A90D9, #FFD93D, #FF6B35);
+}
+
+/* 信息网格 */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.info-item {
+  background: #f8f9fa;
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+}
+.info-item .icon { font-size: 24px; margin-bottom: 6px; }
+.info-item .label { font-size: 12px; color: #888; margin-bottom: 4px; }
+.info-item .value { font-size: 16px; font-weight: 600; color: #333; }
+
+/* 生日倒计时 */
+.birthday-card {
+  background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+  color: #fff;
+  text-align: center;
+  padding: 22px 18px;
+}
+.birthday-card .icon { font-size: 32px; margin-bottom: 8px; }
+.birthday-card .text {
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.birthday-card .sub {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-top: 6px;
+}
+
+/* 出行建议 */
+.advice-card {
+  border-left: 4px solid #FF6B35;
+}
+.advice-card .title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #FF6B35;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.advice-card .go-out {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1AAD19;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background: #E8F8E8;
+  border-radius: 10px;
+}
+.advice-card .advice-list {
+  list-style: none;
+}
+.advice-card .advice-list li {
+  font-size: 14px;
+  color: #555;
+  padding: 6px 0;
+  padding-left: 18px;
+  position: relative;
+}
+.advice-card .advice-list li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: #FF6B35;
+  font-weight: 700;
+}
+.advice-card .reminder {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #FFF8E1;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #795548;
+}
+
+/* 每日语录 */
+.quote-card {
+  background: linear-gradient(135deg, #2E3192 0%, #1BFFFF 100%);
+  color: #fff;
+  text-align: center;
+  padding: 24px 18px;
+}
+.quote-card .icon { font-size: 28px; margin-bottom: 10px; }
+.quote-card .cn {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.quote-card .en {
+  font-size: 13px;
+  opacity: 0.85;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* 底部 */
+.footer {
+  text-align: center;
+  padding: 8px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+}
+</style>
+</head>
+<body>
+
+<!-- 问候卡 -->
+<div class="card greeting-card">
+  <div class="greeting">🌅 丁总早上好呀！</div>
+  <div class="date">📅 2026-07-29 星期三</div>
+  <div class="mood">✨ 今天又是元气满满的一天啦！开心一点！</div>
+</div>
+
+<!-- 天气主体 -->
+<div class="card weather-main">
+  <div class="city">📍 盐城</div>
+  <div class="weather-icon">☀️</div>
+  <div class="temp">31<span class="unit">°C</span></div>
+  <div class="weather-desc">晴</div>
+  <div class="feels">体感 39°C</div>
+  <div class="temp-range">
+    <span class="low">25°C</span>
+    <div class="bar"></div>
+    <span class="high">34°C</span>
+  </div>
+</div>
+
+<!-- 天气详情 -->
+<div class="card">
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="icon">🌬️</div>
+      <div class="label">风向风力</div>
+      <div class="value">南东南 3级</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">💧</div>
+      <div class="label">降雨概率</div>
+      <div class="value">21%</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🌡️</div>
+      <div class="label">相对湿度</div>
+      <div class="value">73%</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">☀️</div>
+      <div class="label">紫外线指数</div>
+      <div class="value" style="color:#FF6B35">7 偏高</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🌅</div>
+      <div class="label">日出时间</div>
+      <div class="value">05:10</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🌇</div>
+      <div class="label">日落时间</div>
+      <div class="value">19:02</div>
+    </div>
+  </div>
+</div>
+
+<!-- 生日倒计时 -->
+<div class="card birthday-card">
+  <div class="icon">🎂</div>
+  <div class="text">距离丁总生日还有 354 天</div>
+  <div class="sub">农历六月十五 · 提前准备惊喜吧～</div>
+</div>
+
+<!-- 出行建议 -->
+<div class="card advice-card">
+  <div class="title">🚶 出行建议</div>
+  <div class="go-out">✅ 今日天气不错，适合外出，注意防晒</div>
+  <ul class="advice-list">
+    <li>今日气温偏高，外出注意防晒，多补充水分</li>
+  </ul>
+  <div class="reminder">🏊 今天要记得吃早餐和游泳哦~</div>
+</div>
+
+<!-- 每日语录 -->
+<div class="card quote-card">
+  <div class="icon">💌</div>
+  <div class="cn">今天做一些未来的你会感谢自己的事。</div>
+  <div class="en">Do something today that your future self will thank you for.</div>
+</div>
+
+<!-- 底部 -->
+<div class="footer">--来自丁总的问候</div>
+
+</body>
+</html>
