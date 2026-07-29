@@ -975,10 +975,12 @@ def main():
 
     template_data = build_template_data(weather_info)
 
-    # 生成彩色 HTML 页面并保存为 index.html（供 GitHub Pages 部署）
+    # 生成彩色 HTML 页面并保存到 public/index.html（供 GitHub Pages 部署）
     html_content = generate_html_page(weather_info)
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    html_path = os.path.join(script_dir, "index.html")
+    public_dir = os.path.join(script_dir, "public")
+    os.makedirs(public_dir, exist_ok=True)
+    html_path = os.path.join(public_dir, "index.html")
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(html_content)
     print(f"[完成] HTML 页面已生成: {html_path}")
