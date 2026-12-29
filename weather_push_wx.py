@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-每日天气微信推送脚本（丁总定制版 - 微信测试号模板消息）
+每日天气微信推送脚本（吴总定制版 - 微信测试号模板消息）
 - 数据源: wttr.in (免费天气API)
 - 推送: 微信公众平台测试号模板消息 API
 - 功能: 早晚问候 + 盐城天气 + 农历生日倒计时 + 智能出行提醒 + 每日中英文语录
@@ -18,17 +18,17 @@ from datetime import datetime
 from lunardate import LunarDate
 
 # ============ 配置 ============
-CITY = "盐城"
-CITY_EN = "Yancheng"  # wttr.in 查询用的英文名
+CITY = "成都"
+CITY_EN = "Chengdu"  # wttr.in 查询用的英文名
 
 # 农历生日：六月十五
 BIRTHDAY_LUNAR_MONTH = 6
 BIRTHDAY_LUNAR_DAY = 15
 
 # 问候语
-GREETING = "丁总早上好呀！"
+GREETING = "吴总早上好呀！"
 DAILY_HABIT = "今天要记得吃早餐和游泳哦~"
-FROM_LINE = "--来自丁总的问候"
+FROM_LINE = "--来自吴总的问候"
 
 # 每日心情寄语（轮流使用）
 MOOD_MESSAGES = [
@@ -176,8 +176,8 @@ def get_birthday_countdown():
     days_until = (next_birthday - today).days
 
     if days_until == 0:
-        return "今天是丁总的农历生日！生日快乐！"
-    return f"距离丁总生日还有{days_until}天"
+        return "今天是吴总的农历生日！生日快乐！"
+    return f"距离吴总生日还有{days_until}天"
 
 
 # ============ 每日语录 ============
@@ -456,11 +456,11 @@ def generate_html_page(weather_info):
 
     # 生日倒计时拆分
     if "生日快乐" in birthday_line:
-        birthday_text = "今天是丁总的农历生日！"
+        birthday_text = "今天是吴总的农历生日！"
         birthday_sub = "生日快乐，万事如意～"
     else:
-        days_num = birthday_line.replace("距离丁总生日还有", "").replace("天", "")
-        birthday_text = f"距离丁总生日还有 {days_num} 天"
+        days_num = birthday_line.replace("距离吴总生日还有", "").replace("天", "")
+        birthday_text = f"距离吴总生日还有 {days_num} 天"
         birthday_sub = "农历六月十五 · 提前准备惊喜吧～"
 
     # 出行建议列表
