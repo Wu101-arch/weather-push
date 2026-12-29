@@ -4,7 +4,7 @@
 每日天气微信推送脚本（吴总定制版 - 微信测试号模板消息）
 - 数据源: wttr.in (免费天气API)
 - 推送: 微信公众平台测试号模板消息 API
-- 功能: 早晚问候 + 盐城天气 + 农历生日倒计时 + 智能出行提醒 + 每日中英文语录
+- 功能: 早晚问候 + 成都天气 + 生日倒计时 + 智能出行提醒 + 每日中英文语录
 - 优势: 消息直接显示在微信聊天列表，无需点进服务号
 """
 
@@ -15,15 +15,15 @@ import urllib.error
 import sys
 import os
 from datetime import datetime
-from lunardate import LunarDate
 
 # ============ 配置 ============
 CITY = "成都"
 CITY_EN = "Chengdu"  # wttr.in 查询用的英文名
 
 # 农历生日：六月十五
-BIRTHDAY_LUNAR_MONTH = 6
-BIRTHDAY_LUNAR_DAY = 15
+# 阳历生日，8月21日
+BIRTHDAY_MONTH = 8
+BIRTHDAY_DAY = 21
 
 # 问候语
 GREETING = "吴总早上好呀！"
@@ -153,32 +153,25 @@ def get_wind_direction_cn(eng_dir):
 # ============ 农历生日 ============
 
 def get_birthday_countdown():
-    """计算距离下一个农历生日还有多少天"""
+    """计算距离下一个阳历生日还有多少天"""
     from datetime import date
 
     today = date.today()
-    current_lunar = LunarDate.from_solar_date(today.year, today.month, today.day)
+    this_year_birthday = date(today.year, BIRTHDAY_MONTH, BIRTHDAY_DAY)
 
-    try:
-        this_year_birthday = LunarDate(
-            current_lunar.year, BIRTHDAY_LUNAR_MONTH, BIRTHDAY_LUNAR_DAY
-        ).to_solar_date()
-    except ValueError:
-        this_year_birthday = None
-
-    if this_year_birthday and this_year_birthday >= today:
+    if this_year_birthday >= today:
         next_birthday = this_year_birthday
     else:
-        next_birthday = LunarDate(
-            current_lunar.year + 1, BIRTHDAY_LUNAR_MONTH, BIRTHDAY_LUNAR_DAY
-        ).to_solar_date()
+        next_birthday = date(today.year + 1, BIRTHDAY_MONTH, BIRTHDAY_DAY)
 
     days_until = (next_birthday - today).days
 
     if days_until == 0:
-        return "今天是吴总的农历生日！生日快乐！"
-    return f"距离吴总生日还有{days_until}天"
-
+        return "今天是吴总的生日！生日快乐！🎂"
+    elif days_until == 1:
+        return "明天就是吴总的生日啦！"
+    else:
+        return f"距离吴总的生日还有 {days_until} 天"
 
 # ============ 每日语录 ============
 
